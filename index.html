@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#061a3a">
+<title>Nova AI</title>
+<style>
+:root{--bg:#04122b;--bg2:#0a2a5e;--glass:rgba(140,190,255,.10);--glass2:rgba(140,190,255,.16);
+--line:rgba(160,205,255,.22);--text:#f2f7ff;--muted:#a9c4e8;--accent:#4da3ff;--accent2:#7cc4ff;--danger:#ff7a7a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);
+background:radial-gradient(900px 600px at 85% -10%,#144a9e 0%,transparent 60%),
+radial-gradient(700px 500px at -20% 110%,#0b3576 0%,transparent 55%),
+linear-gradient(160deg,var(--bg2),var(--bg) 55%);min-height:100dvh;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;min-height:44px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+header{display:flex;align-items:center;gap:10px;padding:14px 16px;max-width:760px;width:100%;margin:0 auto}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--glass2);border:1px solid var(--line);
+display:grid;place-items:center;flex:none}
+.logo svg{width:24px;height:24px}
+.brand{flex:1;min-width:0}
+.brand h1{font-size:20px;letter-spacing:.4px}
+.brand p{font-size:12px;color:var(--muted)}
+.iconbtn{width:44px;height:44px;border-radius:12px;background:var(--glass);border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.iconbtn svg{width:20px;height:20px}
+main{flex:1;width:100%;max-width:760px;margin:0 auto;padding:0 16px;display:flex;flex-direction:column;min-height:0}
+#home{padding:26px 2px 10px}
+#home h2{font-size:clamp(28px,7vw,40px);line-height:1.15;font-weight:700}
+#home h2 span{color:var(--accent2)}
+#home>p{color:var(--muted);margin:10px 0 22px;font-size:15px}
+.rows{border-top:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:15px 4px;border-bottom:1px solid var(--line)}
+.row .num{color:var(--accent2);font-size:13px;font-weight:700;width:26px;flex:none}
+.row .t{flex:1}.row .t b{display:block;font-size:16px}.row .t small{color:var(--muted);font-size:13px}
+.row .arr{color:var(--muted);font-size:18px}
+#chat{flex:1;overflow-y:auto;padding:14px 0 8px;display:none;flex-direction:column;gap:12px}
+.msg{max-width:88%;padding:12px 14px;border-radius:18px;line-height:1.55;font-size:15px;white-space:pre-wrap;word-break:break-word}
+.msg.user{align-self:flex-end;background:var(--accent);color:#04122b;font-weight:500;border-bottom-right-radius:6px}
+.msg.ai{align-self:flex-start;background:var(--glass);border:1px solid var(--line);border-bottom-left-radius:6px;backdrop-filter:blur(8px)}
+.msg img{max-width:100%;border-radius:12px;display:block;margin-bottom:8px}
+.msg .label{font-size:11px;color:var(--muted);display:block;margin-top:6px}
+.msg .tools{display:flex;gap:6px;margin-top:8px}
+.msg .tools button{font-size:12px;color:var(--accent2);padding:6px 10px;border:1px solid var(--line);border-radius:999px;min-height:32px}
+.typing{display:flex;gap:5px;padding:14px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--accent2);animation:blink 1.1s infinite}
+.typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.typing i{animation:none}}
+.modes{display:flex;gap:6px;padding:10px 0 8px;overflow-x:auto;scrollbar-width:none}
+.modes button{padding:8px 16px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-size:14px;flex:none;min-height:40px}
+.modes button.on{background:var(--accent);color:#04122b;font-weight:700;border-color:var(--accent)}
+.composer{display:flex;align-items:flex-end;gap:8px;padding:8px 0 6px}
+.box{flex:1;display:flex;align-items:flex-end;gap:4px;background:var(--glass);border:1px solid var(--line);
+border-radius:24px;padding:4px 6px 4px 16px;backdrop-filter:blur(10px);min-width:0}
+textarea{flex:1;background:none;border:none;color:var(--text);font:inherit;font-size:16px;resize:none;
+max-height:120px;padding:10px 0;min-width:0}
+textarea::placeholder{color:var(--muted)}
+#send{width:48px;height:48px;border-radius:50%;background:var(--accent);display:grid;place-items:center;flex:none}
+#send svg{width:20px;height:20px}
+#mic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--muted)}
+#mic.live{color:#fff;background:#d64545}
+#mic svg{width:20px;height:20px}
+.note{text-align:center;color:var(--muted);font-size:11px;padding:2px 8px calc(10px + env(safe-area-inset-bottom))}
+.sheetwrap{position:fixed;inset:0;background:rgba(2,8,24,.66);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheetwrap.open{display:flex}
+.sheet{background:#0a2450;border:1px solid var(--line);border-bottom:none;border-radius:22px 22px 0 0;
+width:100%;max-width:560px;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:88dvh;overflow-y:auto}
+.sheet h3{font-size:18px;margin-bottom:4px}
+.sheet .sub{color:var(--muted);font-size:13px;margin-bottom:16px}
+.sheet label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+.sheet input[type=text]{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);
+background:var(--glass);color:var(--text);font:inherit;font-size:16px}
+.sheet .check{display:flex;align-items:center;gap:10px;color:var(--text);font-size:15px;margin-top:16px}
+.sheet .check input{width:20px;height:20px;accent-color:var(--accent)}
+.btn{display:block;width:100%;padding:13px;border-radius:14px;background:var(--accent);color:#04122b;font-weight:700;margin-top:16px}
+.btn.ghost{background:var(--glass);color:var(--text);border:1px solid var(--line)}
+.btn.danger{background:none;color:var(--danger);border:1px solid rgba(255,122,122,.45)}
+.privacy{color:var(--muted);font-size:12px;line-height:1.6;margin-top:16px}
+@media (max-width:380px){.msg{max-width:94%}#home h2{font-size:27px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#7cc4ff" stroke-width="1.8" stroke-linecap="round"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/></svg></div>
+  <div class="brand"><h1>Nova AI</h1><p>Your smart assistant</p></div>
+  <button class="iconbtn" id="newChat" aria-label="New chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="iconbtn" id="openSettings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></button>
+</header>
+
+<main>
+  <section id="home">
+    <h2 id="greet">Hello, <span>friend</span>.<br>How can I help?</h2>
+    <p>Ask anything. Study, code, images and voice in one place.</p>
+    <nav class="rows" aria-label="Quick start">
+      <button class="row" data-mode="study" data-prompt="Explain a topic for my exam, step by step: "><span class="num">01</span><span class="t"><b>Study</b><small>Notes, exam answers, quiz</small></span><span class="arr">›</span></button>
+      <button class="row" data-mode="code" data-prompt="Write code for: "><span class="num">02</span><span class="t"><b>Code</b><small>Write, explain and fix code</small></span><span class="arr">›</span></button>
+      <button class="row" data-mode="image" data-prompt="Create an image of "><span class="num">03</span><span class="t"><b>Image</b><small>Create a picture from words</small></span><span class="arr">›</span></button>
+      <button class="row" id="voiceRow"><span class="num">04</span><span class="t"><b>Voice</b><small>Tap and speak your question</small></span><span class="arr">›</span></button>
+    </nav>
+  </section>
+
+  <section id="chat" aria-live="polite"></section>
+
+  <div class="modes" role="tablist" aria-label="Mode">
+    <button data-setmode="general" class="on">General</button>
+    <button data-setmode="study">Study</button>
+    <button data-setmode="code">Code</button>
+    <button data-setmode="image">Image</button>
+  </div>
+  <div class="composer">
+    <div class="box">
+      <textarea id="input" rows="1" placeholder="Ask anything..." aria-label="Ask anything"></textarea>
+      <button id="mic" aria-label="Voice input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    </div>
+    <button id="send" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="#04122b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </div>
+  <p class="note">Nova can make mistakes. Check important information.</p>
+</main>
+
+<div class="sheetwrap" id="settingsWrap">
+  <div class="sheet" role="dialog" aria-label="Settings">
+    <h3>Settings</h3>
+    <p class="sub">Saved only on this device.</p>
+    <label for="nameInput">Your name</label>
+    <input type="text" id="nameInput" placeholder="Your name" autocomplete="name">
+    <label class="check"><input type="checkbox" id="speakToggle"> Speak answers aloud</label>
+    <button class="btn" id="saveSettings">Save</button>
+    <button class="btn ghost" id="exportBtn">Export my data</button>
+    <button class="btn danger" id="deleteBtn">Delete all my data</button>
+    <button class="btn ghost" id="closeSettings">Close</button>
+    <p class="privacy">Your chats and memory stay on this device. Nothing is tracked. Your question is sent to the Nova brain service only to get your answer. Nova AI was created by Sreejith.</p>
+  </div>
+</div>
+
+<script>
+"use strict";
+const BRAIN="https://arivu-ai-brain.vercel.app/api/brain";
+const IMAGE_API="https://arivu-ai-brain.vercel.app/api/image";
+const $=id=>document.getElementById(id);
+const store={
+  get(k,d){try{const v=localStorage.getItem("nova_"+k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem("nova_"+k,JSON.stringify(v))}catch(e){}},
+  clear(){Object.keys(localStorage).filter(k=>k.startsWith("nova_")).forEach(k=>localStorage.removeItem(k))}
+};
+let mode="general", busy=false;
+let profile=store.get("profile",{name:"",speak:false});
+let history=store.get("history",[]);
+let memory=store.get("memory",[]);
+
+function redact(t){return String(t)
+  .replace(/\b\d{4}[\s-]?\d{4}[\s-]?\d{4}\b/g,"[hidden]")
+  .replace(/\b(?:otp|password|pin)\s*(?:is|:)?\s*\d{4,8}\b/gi,"[hidden]")
+  .replace(/\b[A-Za-z0-9_-]{24,}\.[A-Za-z0-9_-]{10,}\b/g,"[hidden]");}
+function routeIntent(t){
+  const s=t.toLowerCase();
+  if(/\b(otp|password|aadhaar|bank pin)\b/.test(s)&&/\b(my|en|tell|give|sollu|what is mine)\b/.test(s))return"blocked";
+  if(/\b(create|draw|generate|make)\b.*\b(image|picture|photo|poster|logo)\b|\bimage of\b/.test(s))return"image";
+  if(/\b(code|program|function|bug|error|python|javascript|java|html|css|sql)\b/.test(s))return"code";
+  if(/\b(exam|study|notes|quiz|explain|topic|chapter|marks)\b/.test(s))return"study";
+  return"general";}
+function localAnswer(t){
+  const s=t.toLowerCase().trim();
+  if(/who (created|made|built) you|your creator|unna yaaru|creator yaaru/.test(s))
+    return "Sreejith created Nova AI.";
+  if(/who are you|nee yaaru|your name/.test(s))
+    return "I am Nova AI, your smart assistant. Sreejith created me.";
+  if(/^(hi|hello|hey|vanakkam)\b/.test(s))
+    return "Hello"+(profile.name?", "+profile.name:"")+"! How can I help you today?";
+  if(/what.*(date|day).*(today|now)|today.*date/.test(s))
+    return "Today is "+new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+".";
+  if(/what.*time|time now|ippo time/.test(s))
+    return "The time now is "+new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})+".";
+  const m=s.match(/^(-?\d+(?:\.\d+)?)\s*([+\-*/x])\s*(-?\d+(?:\.\d+)?)$/);
+  if(m){const a=+m[1],b=+m[3],op=m[2];
+    if((op==="/" )&&b===0)return "Division by zero is not possible.";
+    const r=op==="+"?a+b:op==="-"?a-b:op==="*"||op==="x"?a*b:a/b;
+    return a+" "+op+" "+b+" = "+(Math.round(r*1e10)/1e10);}
+  const rem=t.match(/^remember(?: that)?\s+(.+)/i);
+  if(rem){memory.push(rem[1].trim());store.set("memory",memory.slice(-50));
+    return "Saved in your memory on this device.";}
+  if(/what do you remember|my memory/.test(s))
+    return memory.length?("You asked me to remember:\n• "+memory.join("\n• ")):"Your memory is empty. Say \"remember ...\" and I will save it on this device.";
+  return null;}
+function buildPrompt(t,intent){
+  const role={general:"You are Nova AI, a helpful assistant.",
+    study:"You are Nova AI in Study mode. Explain clearly, step by step, with exam-ready points.",
+    code:"You are Nova AI in Code mode. Give correct code with a short explanation.",
+    image:"You are Nova AI."}[intent]||"You are Nova AI.";
+  const mem=memory.length?(" User memory (local): "+memory.slice(-10).join("; ")+"."):"";
+  const name=profile.name?(" The user's name is "+profile.name+"; use it naturally, not in every line."):"";
+  return role+" Answer in the format the user asks for. Understand Tanglish and spelling mistakes; reply in the user's language style, simple and clear. If asked who created you, say Sreejith created Nova AI. Never ask for OTP, password or payment details."+name+mem+"\nQuestion: "+redact(t);}
+async function askBrain(t,intent){
+  const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),20000);
+  try{
+    const r=await fetch(BRAIN,{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({prompt:buildPrompt(t,intent)}),signal:ctl.signal});
+    if(!r.ok)throw new Error("busy");
+    const d=await r.json();
+    if(!d.text||d.text.trim().length<2)throw new Error("empty");
+    return d.text.trim();
+  }finally{clearTimeout(timer);}}
+async function makeImage(prompt){
+  try{
+    const r=await fetch(IMAGE_API,{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({prompt,width:1024,height:1024})});
+    if(r.ok){const d=await r.json();if(d.image)return{src:d.image,label:"AI generated image"};}
+  }catch(e){}
+  const url="https://image.pollinations.ai/prompt/"+encodeURIComponent(prompt)+"?width=1024&height=1024&nologo=true";
+  return{src:url,label:"AI generated image (fallback service)"};}
+
+function showChat(){$("home").style.display="none";$("chat").style.display="flex";}
+function addMsg(role,text,opts){
+  opts=opts||{};showChat();
+  const div=document.createElement("div");div.className="msg "+role;
+  if(opts.img){const im=document.createElement("img");im.src=opts.img;im.alt="Generated image";
+    im.onerror=()=>{im.remove();div.firstChild.textContent="I could not create that image now. Please try again in a minute.";};
+    div.appendChild(im);}
+  const body=document.createElement("span");body.textContent=text;div.appendChild(body);
+  if(opts.label){const l=document.createElement("span");l.className="label";l.textContent=opts.label;div.appendChild(l);}
+  if(role==="ai"&&text){
+    const tools=document.createElement("div");tools.className="tools";
+    const copy=document.createElement("button");copy.textContent="Copy";
+    copy.onclick=()=>{if(navigator.clipboard)navigator.clipboard.writeText(text);copy.textContent="Copied";setTimeout(()=>copy.textContent="Copy",1500);};
+    const speak=document.createElement("button");speak.textContent="Listen";
+    speak.onclick=()=>speakText(text);
+    tools.append(copy,speak);div.appendChild(tools);}
+  $("chat").appendChild(div);$("chat").scrollTop=$("chat").scrollHeight;
+  return div;}
+function speakText(t){
+  if(!("speechSynthesis" in window))return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t.replace(/[*#`]/g,"").slice(0,600));
+  u.lang="en-IN";speechSynthesis.speak(u);}
+function saveHistory(){store.set("history",history.slice(-100));}
+
+async function send(text){
+  text=(text||$("input").value).trim();
+  if(!text||busy)return;
+  busy=true;$("input").value="";autoGrow();
+  addMsg("user",text);history.push({role:"user",text,at:Date.now()});saveHistory();
+  const intent=mode==="general"?routeIntent(text):mode;
+  const typing=addMsg("ai","");typing.classList.add("typing");
+  typing.innerHTML="<i></i><i></i><i></i>";
+  let answer="",img=null,label=null;
+  try{
+    if(intent==="blocked"){
+      answer="For your safety, never share OTP, password, Aadhaar or bank PIN with anyone, including me. I cannot help with that.";
+    }else{
+      const local=localAnswer(text);
+      if(local!==null)answer=local;
+      else if(intent==="image"){
+        const p=text.replace(/^(create|draw|generate|make)\s+(an?\s+)?(image|picture|photo|poster|logo)\s+(of\s+)?/i,"").trim()||text;
+        const r=await makeImage(p);img=r.src;label=r.label;answer=p;
+      }else answer=await askBrain(text,intent);
+    }
+  }catch(e){
+    answer="I am a little busy right now. Please ask me again in a minute.";
+  }
+  typing.remove();
+  addMsg("ai",answer,{img,label});
+  history.push({role:"ai",text:answer,at:Date.now()});saveHistory();
+  if(profile.speak&&answer)speakText(answer);
+  busy=false;$("input").focus();}
+function autoGrow(){const i=$("input");i.style.height="auto";i.style.height=Math.min(i.scrollHeight,120)+"px";}
+function setMode(m){mode=m;
+  document.querySelectorAll("[data-setmode]").forEach(b=>b.classList.toggle("on",b.dataset.setmode===m));}
+function greet(){const n=profile.name||"friend";
+  $("greet").innerHTML="Hello, <span></span>.<br>How can I help?";
+  $("greet").querySelector("span").textContent=n;}
+
+$("send").onclick=()=>send();
+$("input").addEventListener("input",autoGrow);
+$("input").addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}});
+document.querySelectorAll("[data-setmode]").forEach(b=>b.onclick=()=>{setMode(b.dataset.setmode);$("input").focus();});
+document.querySelectorAll(".row[data-mode]").forEach(r=>r.onclick=()=>{
+  setMode(r.dataset.mode);$("input").value=r.dataset.prompt;autoGrow();$("input").focus();});
+$("newChat").onclick=()=>{history=[];saveHistory();$("chat").innerHTML="";
+  $("chat").style.display="none";$("home").style.display="block";$("input").focus();};
+$("openSettings").onclick=()=>{$("nameInput").value=profile.name;$("speakToggle").checked=!!profile.speak;
+  $("settingsWrap").classList.add("open");};
+$("closeSettings").onclick=()=>$("settingsWrap").classList.remove("open");
+$("settingsWrap").addEventListener("click",e=>{if(e.target.id==="settingsWrap")$("settingsWrap").classList.remove("open");});
+$("saveSettings").onclick=()=>{profile={name:$("nameInput").value.trim().slice(0,40),speak:$("speakToggle").checked};
+  store.set("profile",profile);greet();$("settingsWrap").classList.remove("open");};
+$("exportBtn").onclick=()=>{
+  const data=JSON.parse(redact(JSON.stringify({app:"Nova AI",exportedAt:new Date().toISOString(),profile,history,memory})));
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="nova-ai-my-data.json";a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);};
+$("deleteBtn").onclick=()=>{
+  if(!confirm("Delete all Nova chats, memory and settings on this device?"))return;
+  store.clear();profile={name:"",speak:false};history=[];memory=[];
+  $("chat").innerHTML="";$("chat").style.display="none";$("home").style.display="block";
+  greet();$("settingsWrap").classList.remove("open");};
+
+let recog=null;
+function startVoice(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){addMsg("ai","Voice input is not supported in this browser. Please type your question.");return;}
+  if(recog){recog.stop();return;}
+  recog=new SR();recog.lang="en-IN";recog.interimResults=false;
+  $("mic").classList.add("live");
+  recog.onresult=e=>{const t=e.results[0][0].transcript;$("input").value=t;autoGrow();send(t);};
+  recog.onend=()=>{$("mic").classList.remove("live");recog=null;};
+  recog.onerror=()=>{$("mic").classList.remove("live");recog=null;};
+  recog.start();}
+$("mic").onclick=startVoice;
+$("voiceRow").onclick=startVoice;
+
+greet();
+if(history.length){history.slice(-30).forEach(m=>addMsg(m.role==="user"?"user":"ai",m.text));}
+window.Nova={routeIntent,localAnswer,buildPrompt,redact,setMode,send,
+  getState:()=>({mode,history:history.length,memory:memory.length,name:profile.name})};
+</script>
+</body>
+</html>
